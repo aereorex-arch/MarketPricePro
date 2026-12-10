@@ -6,16 +6,15 @@ Aplicación web de analítica de datos y monitoreo de precios de la canasta bás
 
 ## Estructura del Repositorio
 
+- `.streamlit/config.toml`: Configuración de tema e interfaz de Streamlit.
 - `.gitattributes`: Configuración de rastreo Git LFS para `marketprice.db`.
+- `app_web.py`: Punto de entrada, interfaz web, vistas analíticas y control de sesión.
+- `motor_busqueda.py`: Motor SQL en modo solo lectura, modelos de aprendizaje supervisado, ETL y analítica estadística.
+- `optimizar_bd.py`: Script de indexación compuesta y pre-agregación en SQLite.
+- `panel_desarrollador.py`: Consola SQL segura, auditoría ETL y benchmarks de rendimiento.
+- `marketprice.db`: Base de datos SQLite (~184 MB, alojada mediante Git LFS).
+- `requirements.txt`: Dependencias de Python.
 - `README.md`: Documentación técnica e instrucciones de ejecución.
-- `MarketPricePro/`: Código fuente de la aplicación:
-  - `.streamlit/config.toml`: Configuración de tema e interfaz de Streamlit.
-  - `app_web.py`: Punto de entrada, interfaz web, vistas analíticas y control de sesión.
-  - `motor_busqueda.py`: Motor SQL en modo solo lectura, modelos de aprendizaje supervisado, ETL y analítica estadística.
-  - `optimizar_bd.py`: Script de indexación compuesta y pre-agregación en SQLite.
-  - `panel_desarrollador.py`: Consola SQL segura, auditoría ETL y benchmarks de rendimiento.
-  - `marketprice.db`: Base de datos SQLite (~184 MB, alojada mediante Git LFS).
-  - `requirements.txt`: Dependencias de Python.
 
 ---
 
@@ -32,14 +31,13 @@ Aplicación web de analítica de datos y monitoreo de precios de la canasta bás
 > **Importante:** Si se clona sin `git-lfs`, el archivo `marketprice.db` se descargará únicamente como un puntero de texto y la aplicación arrojará un error de base de datos corrupta o no encontrada.
 
     git lfs install
-    git clone [https://github.com/aereorex-arch/MarketPricePro.git](https://github.com/aereorex-arch/MarketPricePro.git)
+    git clone https://github.com/aereorex-arch/MarketPricePro.git
     cd MarketPricePro
     git lfs pull
 
 ### 2. Crear un entorno virtual e instalar dependencias
-Accede a la carpeta del proyecto (`MarketPricePro/`) e instala las librerías requeridas:
+En la raíz del proyecto, crea un entorno virtual e instala las librerías requeridas:
 
-    cd MarketPricePro
     python -m venv venv
 
     # En Linux / macOS:
@@ -58,7 +56,7 @@ La base de datos incluida ya cuenta con tablas pre-agregadas e índices compuest
     python optimizar_bd.py
 
 ### 4. Ejecutar la aplicación web
-Desde la carpeta `MarketPricePro/` con el entorno virtual activo:
+Con el entorno virtual activo en la raíz del proyecto:
 
     streamlit run app_web.py
 
