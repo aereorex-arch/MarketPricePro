@@ -91,3 +91,36 @@ Acceso restringido para auditoría técnica y administración de datos:
 1. **Conexión en Modo Solo Lectura (`?mode=ro`):** `BuscadorLocal` (`motor_busqueda.py`) abre SQLite mediante URI de solo lectura con `PRAGMA mmap_size = 268435456` (256 MB de memoria mapeada) y `PRAGMA cache_size = -64000`, evitando bloqueos concurrentes en Streamlit.
 2. **Índices Compuestos O(log n):** Índices sobre `(entidad, municipio, id_cadena)`, `(id_sucursal, fecha, precio)` y `(id_producto, id_sucursal, precio)`.
 3. **Materialización de Tablas Resumen (`optimizar_bd.py`):** Pre-calcula mediante CTEs (`WITH ultimas`, `hist_suc`, `actuales`) las métricas agregadas por sucursal, municipio y estado, reduciendo consultas de ~1.2 millones de filas a lecturas de milisegundos.
+
+
+
+---
+
+## Resultados Clave y Documentación Académica
+
+### Métricas del Sistema y Rendimiento
+- **Cobertura histórica:** `1,215,410` registros (`192.34 MB` en SQLite) distribuidos en **30 entidades federativas** (sin registros de Colima ni Nayarit), **63 municipios**, **343 sucursales** y **14 cadenas comerciales**.
+- **Latencia de consulta (`marketprice.db`):**
+  - KPIs municipales (`resumen_municipios`): **~0.16 ms**
+  - Ranking de sucursales (`resumen_tiendas_municipio`): **~0.12 ms**
+  - Serie histórica semanal por municipio: **40 – 50 ms**
+  - `JOIN` completo sobre 3 tablas (`1.21M` filas): **~268 ms**
+- **Decisiones de arquitectura:**
+  - **Pipeline ETL por lotes vs. Web Scraping:** Se ingieren archivos tabulares (`.csv`, `.json`, `.xlsx`) validados con llave compuesta `(id_producto, id_sucursal, fecha)`, descartando *web scraping* en tiempo real por la naturaleza heterogénea de los boletines PDF estáticos y para evitar dependencias externas.
+  - **SQLite Optimizado vs. Apache Spark:** Para `192.34 MB`, la combinación de índices compuestos B-Tree, `ANALYZE`, `PRAGMA mmap_size = 256 MB` y `@st.cache_data` evita la sobrecarga de inicialización de JVM y responde en fracciones de milisegundo.
+
+### Hallazgos Analíticos y Esfuerzo Salarial (2026)
+- **Segmentación y anomalías:** Clasificación no supervisada con **K-Means** (`k=3`, `n_init=10`, `random_state=42`) en segmentos *Económica*, *Media* y *Alta*, combinada con detección de valores atípicos mediante **Z-Score** (`|Z| > 1.5`).
+- **Caso de referencia (Ecatepec, Estado de México):** Brecha semanal de **$194.41 MXN** entre la opción más económica (**$748.50 MXN**, Bodega Aurrera, `Z = -1.566`) y la más costosa (**$942.91 MXN**, Chedraui), proyectando un ahorro potencial anualizado de hasta **$10,109.32 MXN**.
+- **Contraste frente al Salario Mínimo 2026** (`$315.04 MXN/día` Zona General vs. `$440.87 MXN/día` Zona Libre de la Frontera Norte):
+
+| Entidad / Municipio | Canasta Semanal Promedio | Salario Mínimo Diario | Días de Trabajo | % del Ingreso Mensual |
+| :--- | :---: | :---: | :---: | :---: |
+| **Aguascalientes** (Zona General) | $795.83 MXN | $315.04 MXN | 2.53 días | 33.2% |
+| **Ecatepec de Morelos, Edo. Méx.** | $848.94 MXN | $315.04 MXN | 2.69 días | 35.4% |
+| **Baja California** (ZLFN) | $829.05 MXN | $440.87 MXN | 1.88 días | 24.7% |
+| **Ciudad de México** (Zona General) | $887.22 MXN | $315.04 MXN | 2.82 días | 37.0% |
+
+### Documentación y Material de Exposición
+- **Memoria Técnica del Proyecto:** [`MarketPrice Pro_Proyecto.pdf`](./MarketPrice%20Pro_Proyecto.pdf) — Documentación completa (ESCOM - IPN, Licenciatura en Ciencia de Datos, Grupo 4AM1).
+- **Notebook Interactivo de Exposición:** [`Presentacion_MarketPrice_Pro.ipynb`](./Presentacion_MarketPrice_Pro.ipynb) — Ejecución en vivo de benchmarks, clustering K-Means, detección Z-Score y pronóstico ML.
